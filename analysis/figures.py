@@ -15,6 +15,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
+from evaluation.run_eval import COMPLEXITY_ORDER, TRAINED_MODELS  # noqa: E402
 from report.build_tables import DISPLAY  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,8 +27,6 @@ INK_SECONDARY = "#52514e"
 GRID = "#e1e0d9"
 SURFACE = "#fcfcfb"
 BLUE_RAMP = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
-ABLATION = ["e2_vision_global", "e3_vision_region_coco", "e5_fusion_coco_asl", "e6_fusion_global_asl",
-            "e7_vision_region_gdino", "e8_fusion_gdino_asl"]
 TEXT_LENGTH = [("qwen_image_only", "Image only"), ("qwen_2a_title", "Title"), ("qwen_2a", "Title +\n1,500 chars"),
                ("qwen_2a_fulltext", "Full text"), ("qwen_2b", "+ gold\nframes")]
 SHORT = {"Legality_Constitutionality_and_jurisprudence": "Legality", "Policy_prescription_and_evaluation": "Policy",
@@ -87,9 +86,14 @@ def plot_main_results(final, models, out_path):
     _save(fig, out_path)
 
 
+def ablation_models(final):
+    """The trained models that have results, simplest first."""
+    return sorted((m for m in TRAINED_MODELS if m in final["models"]), key=COMPLEXITY_ORDER.index)
+
+
 def plot_ablation(final, out_path):
     """Dev and test Micro F1 (mean ± std over seeds) for the trained ablations."""
-    rows = [m for m in ABLATION if m in final["models"]][::-1]
+    rows = ablation_models(final)[::-1]
     fig, ax = plt.subplots(figsize=(6.2, 0.4 * max(len(rows), 2) + 0.9))
     if not rows:
         ax.text(0.5, 0.5, "No trained-model results yet.", ha="center", va="center", color=INK_SECONDARY)
@@ -101,7 +105,7 @@ def plot_ablation(final, out_path):
                         xerr=[p["micro_std"] for _, p in points], fmt="o", ms=7, color=SERIES[k], mec=SURFACE,
                         mew=2, elinewidth=2, capsize=0, label=split)
     if rows:
-        ax.set_yticks(range(len(rows)), [DISPLAY.get(n, n) for n in rows])
+        ax.set_yticks(range(len(rows)), [_label(n, final) for n in rows])
         ax.set_xlabel("Micro F1 (mean ± std over 3 seeds)")
         ax.legend(loc="lower right")
         _style(ax)
@@ -218,7 +222,7 @@ def main():
     best = final["selection"].get("best_model")
     plot_main_results(final, models, os.path.join(OUT_DIR, "main_results.png"))
     plot_ablation(final, os.path.join(OUT_DIR, "ablation.png"))
-    per_label_models = [m for m in (best, "qwen_image_only", "e2_vision_global") if m]
+    per_label_models = [m for m in (best, "qwen_image_only", "sig_e2_vision_global") if m]
     plot_per_label(final, list(dict.fromkeys(per_label_models)), os.path.join(OUT_DIR, "per_label.png"))
     for source, plot, figure in (("c1_image_text.json", plot_c1_heatmap, "c1_heatmap.png"),
                                  ("region_coverage.json", plot_region_coverage, "region_coverage.png")):

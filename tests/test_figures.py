@@ -4,8 +4,8 @@ import os
 
 import pytest
 
-from analysis.figures import (labels_to_plot, plot_ablation, plot_c1_heatmap, plot_c2, plot_main_results,
-                              plot_per_label, plot_region_coverage)
+from analysis.figures import (ablation_models, labels_to_plot, plot_ablation, plot_c1_heatmap, plot_c2,
+                              plot_main_results, plot_per_label, plot_region_coverage)
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "final_small.json")
 C1 = {"labels": ["Economic", "Political", "Morality"],
@@ -33,8 +33,12 @@ def _written(out):
 
 def test_plot_main_results_skips_models_without_test(final, tmp_path):
     out = str(tmp_path / "main.png")
-    plot_main_results(final, ["qwen_image_only", "e6_fusion_global_asl", "most_frequent", "not_a_model"], out)
+    plot_main_results(final, ["qwen_image_only", "sig_e4_fusion_global_asl", "most_frequent", "not_a_model"], out)
     assert _written(out)
+
+
+def test_ablation_plots_leos_sig_models_in_complexity_order(final):
+    assert ablation_models(final) == ["sig_e2_vision_global", "sig_e4_fusion_global_asl", "sig_e7_fusion_gdino_asl"]
 
 
 def test_plot_ablation_writes_png_and_pdf(final, tmp_path):
@@ -44,7 +48,7 @@ def test_plot_ablation_writes_png_and_pdf(final, tmp_path):
 
 
 def test_plot_ablation_without_trained_models_still_writes_a_figure(final, tmp_path):
-    final["models"] = {k: v for k, v in final["models"].items() if not k.startswith("e")}
+    final["models"] = {k: v for k, v in final["models"].items() if not k.startswith("sig_")}
     out = str(tmp_path / "ablation.png")
     plot_ablation(final, out)
     assert _written(out)
@@ -61,7 +65,7 @@ def test_per_label_lists_none_once_when_labels_already_include_it(final):
 
 def test_plot_per_label_writes_png_and_pdf(final, tmp_path):
     out = str(tmp_path / "per_label.png")
-    plot_per_label(final, ["qwen_2a_fulltext", "qwen_image_only", "e2_vision_global"], out)
+    plot_per_label(final, ["qwen_2a_fulltext", "qwen_image_only", "sig_e2_vision_global"], out)
     assert _written(out)
 
 

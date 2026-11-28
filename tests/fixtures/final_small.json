@@ -253,7 +253,7 @@
     }
    }
   },
-  "e2_vision_global": {
+  "sig_e2_vision_global": {
    "seeds": [
     13,
     42,
@@ -300,7 +300,7 @@
     }
    }
   },
-  "e5_fusion_coco_asl": {
+  "sig_e7_fusion_gdino_asl": {
    "seeds": [
     13,
     42,
@@ -347,7 +347,7 @@
     }
    }
   },
-  "e6_fusion_global_asl": {
+  "sig_e4_fusion_global_asl": {
    "seeds": [
     13
    ],
@@ -370,7 +370,7 @@
  },
  "selection": {
   "best_model": "qwen_2a_fulltext",
-  "best_trained_model": "e5_fusion_coco_asl",
+  "best_trained_model": "sig_e7_fusion_gdino_asl",
   "rule": "docs/preregistration.md",
   "exploratory_not_selectable": []
  },

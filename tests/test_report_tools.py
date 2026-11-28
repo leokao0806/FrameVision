@@ -40,8 +40,9 @@ def test_build_tables_replaces_markers():
 
 def test_main_table_skips_models_without_test_and_lists_trained_best_only():
     table = main_table(_final())
-    assert "e6" not in table.lower() and "E6" not in table
-    assert "E5" in table and "E2 " not in table  # only the best trained model joins the main table
+    assert "E4:" not in table  # sig_e4 has dev results only
+    # only the best trained model (sig_e7) joins the main table; sig_e2 stays in the ablation table
+    assert "E7: fusion + Grounding DINO regions, ASL" in table and "E2:" not in table
 
 
 def test_ablation_table_reports_mean_and_std_over_seeds():
@@ -49,9 +50,16 @@ def test_ablation_table_reports_mean_and_std_over_seeds():
     assert "| E2: image only (global) | 0.410 ± 0.020 | 0.400 ± 0.015 [0.300, 0.510] |" in table
 
 
+def test_ablation_table_lists_leos_sig_models_in_complexity_order():
+    lines = [line for line in ablation_table(_final()).splitlines() if line.startswith("| E")]
+    assert [line.split(" | ")[0] for line in lines] == [
+        "| E2: image only (global)", "| E4: fusion, no regions, ASL", "| E7: fusion + Grounding DINO regions, ASL"]
+    assert lines[1] == "| E4: fusion, no regions, ASL | 0.420 ± 0.000 | — |"
+
+
 def test_ablation_table_without_trained_models_says_so():
     final = _final()
-    final["models"] = {k: v for k, v in final["models"].items() if not k.startswith("e")}
+    final["models"] = {k: v for k, v in final["models"].items() if not k.startswith("sig_")}
     assert "No trained-model results yet" in ablation_table(final)
 
 

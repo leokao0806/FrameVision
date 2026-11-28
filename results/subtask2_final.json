@@ -1332,10 +1332,11 @@
   },
   "selection": {
     "best_model": "sig_e4_fusion_global_asl",
-    "best_trained_model": null,
+    "best_trained_model": "sig_e4_fusion_global_asl",
     "rule": "docs/preregistration.md",
     "exploratory_not_selectable": [
-      "combo_qwen_image_lr"
+      "combo_qwen_image_lr",
+      "sig_e5_late_fusion_asl"
     ]
   },
   "primary_comparisons": [
@@ -1364,22 +1365,25 @@
       "status": "ok"
     },
     {
-      "spec_a": "e8_fusion_gdino_asl",
+      "spec_a": "sig_e7_fusion_gdino_asl",
       "spec_b": "e5_fusion_coco_asl",
-      "a": "e8_fusion_gdino_asl",
+      "a": "sig_e7_fusion_gdino_asl",
       "b": "e5_fusion_coco_asl",
       "diff_mean": null,
       "ci95": null,
       "status": "missing"
     },
     {
-      "spec_a": "e6_fusion_global_asl",
-      "spec_b": "e2_vision_global",
-      "a": "e6_fusion_global_asl",
-      "b": "e2_vision_global",
-      "diff_mean": null,
-      "ci95": null,
-      "status": "missing"
+      "spec_a": "sig_e4_fusion_global_asl",
+      "spec_b": "sig_e2_vision_global",
+      "a": "sig_e4_fusion_global_asl",
+      "b": "sig_e2_vision_global",
+      "diff_mean": 0.04075109228744089,
+      "ci95": [
+        -0.03262931554923896,
+        0.12152574209747771
+      ],
+      "status": "ok"
     }
   ]
 }
