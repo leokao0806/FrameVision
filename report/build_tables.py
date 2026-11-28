@@ -11,7 +11,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
-from evaluation.run_eval import COMPLEXITY_ORDER  # noqa: E402
+from evaluation.run_eval import COMPLEXITY_ORDER, TRAINED_MODELS  # noqa: E402
 
 MD_PATH = os.path.join(REPO, "report", "final_report.md")
 BUILT_PATH = os.path.join(REPO, "report", "final_report.built.md")
@@ -30,21 +30,21 @@ DISPLAY = {
     "qwen_2a": "Qwen2.5-VL, title + 1,500 characters (2a)",
     "qwen_2a_fulltext": "Qwen2.5-VL, title + full text (E12b)",
     "qwen_2b": "Qwen2.5-VL, + gold frames (2b)",
-    "e1_text_only": "E1: text only",
-    "e2_vision_global": "E2: image only (global)",
-    "e3_vision_region_coco": "E3: image + COCO regions",
-    "e4_fusion_coco_bce": "E4: fusion + COCO regions, BCE",
-    "e5_fusion_coco_asl": "E5: fusion + COCO regions, ASL",
-    "e6_fusion_global_asl": "E6: fusion, no regions, ASL",
-    "e7_vision_region_gdino": "E7: image + Grounding DINO regions",
-    "e8_fusion_gdino_asl": "E8: fusion + Grounding DINO regions, ASL",
+    # Leo's numbering (README, reports/ablation_results_gdino_siglip.md), not the registered E1–E8
+    "sig_e1_text_only": "E1: text only (SigLIP text)",
+    "sig_e2_vision_global": "E2: image only (global)",
+    "sig_e3_vision_region_gdino": "E3: image + Grounding DINO regions",
+    "sig_e4_fusion_global_asl": "E4: fusion, no regions, ASL",
+    "sig_e5_late_fusion_asl": "E5: late fusion, ASL",
+    "sig_e6_fusion_gdino_bce": "E6: fusion + Grounding DINO regions, BCE",
+    "sig_e7_fusion_gdino_asl": "E7: fusion + Grounding DINO regions, ASL",
     "combo_qwen_best": "E9: Qwen + best trained model",
     "combo_qwen_image_lr": "Qwen + Image LR",
 }
 
 
 def _is_trained(name):
-    return name[:1] == "e" and name[1:2].isdigit()
+    return name in TRAINED_MODELS
 
 
 def _order(names):
@@ -84,7 +84,7 @@ def main_table(final):
 
 
 def ablation_table(final):
-    """Trained models E1–E8 (and any E11 run): mean ± std over seeds."""
+    """Trained models (run_eval.TRAINED_MODELS): mean ± std over seeds."""
     names = _order([n for n in final["models"] if _is_trained(n)])
     if not names:
         return "*No trained-model results yet.*"

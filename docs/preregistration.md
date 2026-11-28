@@ -40,6 +40,35 @@ model, so they cannot change the primary comparisons. They are listed in `EXPLOR
 - `combo_qwen_image_lr`: Qwen image-only combined with Image LR probabilities, with the same procedure as E9
   (α ∈ {0.25, 0.5, 0.75} and the threshold chosen on dev only).
 
+## Amendment of 2026-11-28: the trained models that were actually run
+
+**Written after the results were visible.** On 2026-11-27 Leo replaced the registered trained suite: Faster R-CNN
+(COCO) regions became Grounding-DINO regions, and the DeBERTa-v3 text encoder became the SigLIP text encoder (64
+tokens). See `docs/superpowers/specs/2026-11-27-grounding-dino-regions-design.md`. That design note gives the
+Intermediate Report's test scores (Exp 3 below Exp 2) as the reason, so the change was informed by test results; the
+report's Experimental Setup discloses it. This amendment was written after the new models' dev and test scores were in
+`results/subtask2_final.json`. It only maps names, by configuration; it picks nothing by score, and neither choice
+below changes which model is selected.
+
+| Registered | Run (`evaluation/run_eval.py` `TRAINED_MODELS`) |
+|---|---|
+| E1 text only | `sig_e1_text_only` (SigLIP text instead of DeBERTa-v3) |
+| E2 image only (global) | `sig_e2_vision_global` |
+| E3, E5 (COCO regions) | not run |
+| E4 fusion + regions, BCE | `sig_e6_fusion_gdino_bce` (Grounding-DINO regions instead of COCO) |
+| E6 fusion, no regions | `sig_e4_fusion_global_asl` |
+| E7 image + Grounding-DINO regions | `sig_e3_vision_region_gdino` |
+| E8 fusion + Grounding-DINO regions | `sig_e7_fusion_gdino_asl` |
+| — (not registered) | `sig_e5_late_fusion_asl`: exploratory, never a candidate |
+
+- **Best trained model**: among the six mapped models, by the same dev-only rule.
+- **Primary comparison 3** (E8 vs. E5) cannot be computed, because E5 was not run. It stays in the JSON as
+  `missing` and the report states that the core region hypothesis (open-vocabulary vs. COCO regions) was not tested.
+- **Primary comparison 4** (E6 vs. E2) becomes `sig_e4_fusion_global_asl` vs. `sig_e2_vision_global`.
+- **Tie order** for the trained models: single-modality `sig_e1_text_only`, `sig_e2_vision_global`,
+  `sig_e3_vision_region_gdino`; fusion `sig_e4_fusion_global_asl`, `sig_e5_late_fusion_asl` (exploratory, so its
+  place only orders tables), `sig_e6_fusion_gdino_bce`, `sig_e7_fusion_gdino_asl`.
+
 ## Primary comparisons (4, specified in advance)
 
 1. Best model vs. always predicting the most frequent label.

@@ -45,13 +45,27 @@ def _root(tmp_path, runs):
     return str(root), scorer
 
 
-def test_constants_match_plan():
-    assert TRAINED_MODELS[0] == "e1_text_only" and TRAINED_MODELS[-1] == "e8_fusion_gdino_asl"
-    assert len(TRAINED_MODELS) == 8
-    assert PRIMARY_COMPARISONS[0] == ("best", "most_frequent")
+def test_constants_follow_the_2026_11_28_amendment():
+    # docs/preregistration.md, amendment of 2026-11-28: the trained models Leo ran (sig_*)
+    assert TRAINED_MODELS == ["sig_e1_text_only", "sig_e2_vision_global", "sig_e3_vision_region_gdino",
+                              "sig_e4_fusion_global_asl", "sig_e5_late_fusion_asl", "sig_e6_fusion_gdino_bce",
+                              "sig_e7_fusion_gdino_asl"]
+    assert PRIMARY_COMPARISONS == [("best", "most_frequent"), ("best", "qwen_image_only"),
+                                   ("sig_e7_fusion_gdino_asl", "e5_fusion_coco_asl"),
+                                   ("sig_e4_fusion_global_asl", "sig_e2_vision_global")]
     assert COMPLEXITY_ORDER.index("most_frequent") < COMPLEXITY_ORDER.index("image_lr") \
-        < COMPLEXITY_ORDER.index("qwen_image_only") < COMPLEXITY_ORDER.index("e2_vision_global") \
-        < COMPLEXITY_ORDER.index("e5_fusion_coco_asl") < COMPLEXITY_ORDER.index("combo_qwen_best")
+        < COMPLEXITY_ORDER.index("qwen_image_only") < COMPLEXITY_ORDER.index("sig_e2_vision_global") \
+        < COMPLEXITY_ORDER.index("sig_e4_fusion_global_asl") < COMPLEXITY_ORDER.index("sig_e7_fusion_gdino_asl") \
+        < COMPLEXITY_ORDER.index("combo_qwen_best")
+    assert all(name in COMPLEXITY_ORDER for name in TRAINED_MODELS)
+
+
+def test_late_fusion_is_exploratory_and_never_the_best_trained_model():
+    from evaluation.run_eval import EXPLORATORY_MODELS
+    assert "sig_e5_late_fusion_asl" in EXPLORATORY_MODELS
+    models = {"sig_e5_late_fusion_asl": {"dev": {"micro_mean": 0.9}}, "sig_e2_vision_global": {"dev": {"micro_mean": 0.3}}}
+    assert select_best(models, TRAINED_MODELS) == "sig_e2_vision_global"
+    assert select_best(models) == "sig_e2_vision_global"
 
 
 def test_select_best_ignores_models_without_dev():
@@ -61,7 +75,7 @@ def test_select_best_ignores_models_without_dev():
 
 
 def test_tie_breaks_to_simpler_model():
-    models = {"image_lr": {"dev": {"micro_mean": 0.4}}, "e5_fusion_coco_asl": {"dev": {"micro_mean": 0.4}}}
+    models = {"image_lr": {"dev": {"micro_mean": 0.4}}, "sig_e7_fusion_gdino_asl": {"dev": {"micro_mean": 0.4}}}
     assert select_best(models) == "image_lr"
 
 
@@ -72,25 +86,27 @@ def test_unlisted_model_loses_ties_to_listed_ones():
 
 
 def test_select_best_respects_candidates():
-    models = {"image_lr": {"dev": {"micro_mean": 0.9}}, "e2_vision_global": {"dev": {"micro_mean": 0.3}}}
-    assert select_best(models, TRAINED_MODELS) == "e2_vision_global"
+    models = {"image_lr": {"dev": {"micro_mean": 0.9}}, "sig_e2_vision_global": {"dev": {"micro_mean": 0.3}}}
+    assert select_best(models, TRAINED_MODELS) == "sig_e2_vision_global"
 
 
 def test_missing_model_marks_comparison_missing(tmp_path):
-    root, scorer = _root(tmp_path, {"e5_fusion_coco_asl": {13: ["dev", "test"]}})
+    # COCO regions were never run, so comparison 3 stays missing even when its GDINO side exists
+    root, scorer = _root(tmp_path, {"sig_e7_fusion_gdino_asl": {13: ["dev", "test"]}})
     out = evaluate_all(root, scorer)
     comparison = {(c["spec_a"], c["spec_b"]): c for c in out["primary_comparisons"]}
-    assert comparison[("e8_fusion_gdino_asl", "e5_fusion_coco_asl")]["status"] == "missing"
+    assert comparison[("sig_e7_fusion_gdino_asl", "e5_fusion_coco_asl")]["status"] == "missing"
     assert comparison[("best", "most_frequent")]["status"] == "missing"
 
 
 def test_model_with_only_dev_has_no_test_key(tmp_path):
-    root, scorer = _root(tmp_path, {"e8_fusion_gdino_asl": {13: ["dev"]}, "e5_fusion_coco_asl": {13: ["dev", "test"]}})
+    root, scorer = _root(tmp_path, {"sig_e4_fusion_global_asl": {13: ["dev"]},
+                                    "sig_e2_vision_global": {13: ["dev", "test"]}})
     out = evaluate_all(root, scorer)
-    assert "dev" in out["models"]["e8_fusion_gdino_asl"]
-    assert "test" not in out["models"]["e8_fusion_gdino_asl"]
+    assert "dev" in out["models"]["sig_e4_fusion_global_asl"]
+    assert "test" not in out["models"]["sig_e4_fusion_global_asl"]
     comparison = {(c["spec_a"], c["spec_b"]): c for c in out["primary_comparisons"]}
-    assert comparison[("e8_fusion_gdino_asl", "e5_fusion_coco_asl")]["status"] == "missing"
+    assert comparison[("sig_e4_fusion_global_asl", "sig_e2_vision_global")]["status"] == "missing"
 
 
 def test_best_equal_to_reference_is_same_model(tmp_path):
@@ -103,36 +119,37 @@ def test_best_equal_to_reference_is_same_model(tmp_path):
 
 
 def test_ok_comparison_has_diff_and_interval(tmp_path):
-    root, scorer = _root(tmp_path, {"e6_fusion_global_asl": {13: ["dev", "test"]},
-                                    "e2_vision_global": {13: ["dev", "test"]}})
+    root, scorer = _root(tmp_path, {"sig_e4_fusion_global_asl": {13: ["dev", "test"]},
+                                    "sig_e2_vision_global": {13: ["dev", "test"]}})
     out = evaluate_all(root, scorer)
     comparison = {(c["spec_a"], c["spec_b"]): c for c in out["primary_comparisons"]}
-    c = comparison[("e6_fusion_global_asl", "e2_vision_global")]
+    c = comparison[("sig_e4_fusion_global_asl", "sig_e2_vision_global")]
     assert c["status"] == "ok" and c["diff_mean"] == 0.0 and c["ci95"] == [0.0, 0.0]
 
 
 def test_partial_seeds_are_reported(tmp_path):
-    root, scorer = _root(tmp_path, {"e5_fusion_coco_asl": {13: ["dev", "test"], 42: ["dev", "test"]}})
+    root, scorer = _root(tmp_path, {"sig_e7_fusion_gdino_asl": {13: ["dev", "test"], 42: ["dev", "test"]}})
     out = evaluate_all(root, scorer)
-    model = out["models"]["e5_fusion_coco_asl"]
+    model = out["models"]["sig_e7_fusion_gdino_asl"]
     assert model["seeds"] == [13, 42]
     assert model["test"]["micro_mean"] == 0.5 and model["test"]["micro_std"] == 0.0
     assert out["n_dev"] == 2 and out["n_test"] == 3
     assert out["labels"] == LABELS + ["None"]
-    assert out["selection"]["best_trained_model"] == "e5_fusion_coco_asl"
+    assert out["selection"]["best_trained_model"] == "sig_e7_fusion_gdino_asl"
 
 
 def test_each_split_records_the_seeds_it_averages(tmp_path):
-    root, scorer = _root(tmp_path, {"e8_fusion_gdino_asl": {13: ["dev", "test"], 42: ["dev", "test"], 2026: ["dev"]}})
-    model = evaluate_all(root, scorer)["models"]["e8_fusion_gdino_asl"]
+    root, scorer = _root(tmp_path, {"sig_e7_fusion_gdino_asl": {13: ["dev", "test"], 42: ["dev", "test"],
+                                                            2026: ["dev"]}})
+    model = evaluate_all(root, scorer)["models"]["sig_e7_fusion_gdino_asl"]
     assert model["seeds"] == [13, 42, 2026]
     assert model["dev"]["seeds"] == [13, 42, 2026]
     assert model["test"]["seeds"] == [13, 42]
 
 
 def test_mismatched_images_stop_evaluation(tmp_path):
-    root, scorer = _root(tmp_path, {"e5_fusion_coco_asl": {13: ["dev", "test"]}})
-    _write(tmp_path / "pred" / "e5_fusion_coco_asl" / "seed13" / "test.tsv", "t1.jpg\nt2.jpg\n")
+    root, scorer = _root(tmp_path, {"sig_e7_fusion_gdino_asl": {13: ["dev", "test"]}})
+    _write(tmp_path / "pred" / "sig_e7_fusion_gdino_asl" / "seed13" / "test.tsv", "t1.jpg\nt2.jpg\n")
     with pytest.raises(ValueError, match=r"seed13[\\/]test\.tsv"):
         evaluate_all(root, scorer)
 

@@ -16,15 +16,16 @@ from .bootstrap import bootstrap_ci, group_of, paired_ci
 from .prediction_io import NONE_LABEL, discover_runs, read_labels
 from .scoring import score_split
 
+# The trained models that were run (docs/preregistration.md, amendment of 2026-11-28): Leo's SigLIP + Grounding-DINO
+# suite of 2026-11-27, which replaced the registered E1–E8 (DeBERTa-v3 text, COCO regions).
 TRAINED_MODELS = [
-    "e1_text_only",
-    "e2_vision_global",
-    "e3_vision_region_coco",
-    "e4_fusion_coco_bce",
-    "e5_fusion_coco_asl",
-    "e6_fusion_global_asl",
-    "e7_vision_region_gdino",
-    "e8_fusion_gdino_asl",
+    "sig_e1_text_only",            # registered E1
+    "sig_e2_vision_global",        # registered E2
+    "sig_e3_vision_region_gdino",  # registered E7
+    "sig_e4_fusion_global_asl",    # registered E6
+    "sig_e5_late_fusion_asl",      # not registered: exploratory, see EXPLORATORY_MODELS
+    "sig_e6_fusion_gdino_bce",     # registered E4, with Grounding-DINO regions
+    "sig_e7_fusion_gdino_asl",     # registered E8
 ]
 
 # Simplest first (docs/preregistration.md): trivial < logistic regression < zero-shot VLM
@@ -33,24 +34,25 @@ COMPLEXITY_ORDER = [
     "most_frequent", "copy_text_frames_2b",
     "image_lr", "text_lr", "late_fusion_2a", "late_fusion_2b",
     "qwen_image_only", "qwen_image_only_v2", "qwen_2a_title", "qwen_2a", "qwen_2a_fulltext", "qwen_2b",
-    "e1_text_only", "e2_vision_global", "e3_vision_region_coco", "e7_vision_region_gdino",
-    "e6_fusion_global_asl", "e4_fusion_coco_bce", "e5_fusion_coco_asl", "e8_fusion_gdino_asl",
+    "sig_e1_text_only", "sig_e2_vision_global", "sig_e3_vision_region_gdino",
+    "sig_e4_fusion_global_asl", "sig_e5_late_fusion_asl", "sig_e6_fusion_gdino_bce", "sig_e7_fusion_gdino_asl",
     "combo_qwen_best",
 ]
 
 PRIMARY_COMPARISONS = [
     ("best", "most_frequent"),
     ("best", "qwen_image_only"),
-    ("e8_fusion_gdino_asl", "e5_fusion_coco_asl"),
-    ("e6_fusion_global_asl", "e2_vision_global"),
+    # Registered as E8 vs E5. E5 (COCO regions) was never run, so this comparison stays "missing".
+    ("sig_e7_fusion_gdino_asl", "e5_fusion_coco_asl"),
+    ("sig_e4_fusion_global_asl", "sig_e2_vision_global"),  # registered as E6 vs E2: does text help
 ]
 
 RULE_FILE = "docs/preregistration.md"
 TIE_TOLERANCE = 1e-12
 
-# Added after the pre-registration as exploratory (docs/preregistration.md, amendment of 2026-11-26):
+# Added after the pre-registration as exploratory (docs/preregistration.md, amendments of 2026-11-26 and 2026-11-28):
 # evaluated and reported like any model, but never candidates for best model or best trained model.
-EXPLORATORY_MODELS = ["combo_qwen_image_lr"]
+EXPLORATORY_MODELS = ["combo_qwen_image_lr", "sig_e5_late_fusion_asl"]
 
 
 def _complexity_rank(name):

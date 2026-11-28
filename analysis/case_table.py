@@ -5,7 +5,7 @@ seed 42 when it exists, otherwise its smallest seed. The name `best` resolves to
 results/subtask2_final.json. Before results/LOCKED exists only dev is read; --include_test requires the lock.
 
 Usage:
-    python -m analysis.case_table --pred_root predictions/subtask2 --models best qwen_image_only e2_vision_global \
+    python -m analysis.case_table --pred_root predictions/subtask2 --models best qwen_image_only sig_e2_vision_global \
         [--include_test] [--out results/case_table.md]
 """
 import argparse
