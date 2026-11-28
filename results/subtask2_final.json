@@ -19,6 +19,75 @@
   "n_dev": 20,
   "n_test": 40,
   "models": {
+    "combo_qwen_best": {
+      "seeds": [
+        13,
+        42,
+        2026
+      ],
+      "scorer_mismatches": 0,
+      "dev": {
+        "seeds": [
+          13,
+          42,
+          2026
+        ],
+        "micro_mean": 0.5779680866637388,
+        "micro_std": 0.01048945566586264,
+        "macro_mean": 0.6884611684611683,
+        "hamming_mean": 0.06333333333333334
+      },
+      "test": {
+        "seeds": [
+          13,
+          42,
+          2026
+        ],
+        "micro_mean": 0.4428335916931178,
+        "micro_std": 0.006890212881779021,
+        "micro_ci95": [
+          0.31543041756836515,
+          0.5774583602855426
+        ],
+        "macro_mean": 0.336306833263355,
+        "macro_std": 0.023895153751294845,
+        "hamming_mean": 0.08666666666666667,
+        "per_label_f1": {
+          "Economic": 0.0,
+          "Capacity_and_resources": 0.0,
+          "Morality": 0.0,
+          "Fairness_and_equality": 0.0,
+          "Legality_Constitutionality_and_jurisprudence": null,
+          "Policy_prescription_and_evaluation": 0.0,
+          "Crime_and_punishment": 0.611111111111111,
+          "Security_and_defense": 0.6666666666666666,
+          "Health_and_safety": 0.09523809523809523,
+          "Quality_of_life": 0.29304029304029305,
+          "Cultural_identity": 0.0,
+          "Public_opinion": 0.7555555555555555,
+          "Political": 0.7457180500658761,
+          "External_regulation_and_reputation": 0.0,
+          "None": 0.2106060606060606
+        },
+        "support": {
+          "Economic": 1,
+          "Capacity_and_resources": 0,
+          "Morality": 3,
+          "Fairness_and_equality": 3,
+          "Legality_Constitutionality_and_jurisprudence": 0,
+          "Policy_prescription_and_evaluation": 1,
+          "Crime_and_punishment": 2,
+          "Security_and_defense": 10,
+          "Health_and_safety": 2,
+          "Quality_of_life": 3,
+          "Cultural_identity": 1,
+          "Public_opinion": 2,
+          "Political": 13,
+          "External_regulation_and_reputation": 2,
+          "None": 5
+        }
+      }
+    },
     "combo_qwen_image_lr": {
       "seeds": [
         0
@@ -1331,7 +1400,7 @@
     }
   },
   "selection": {
-    "best_model": "sig_e4_fusion_global_asl",
+    "best_model": "combo_qwen_best",
     "best_trained_model": "sig_e4_fusion_global_asl",
     "rule": "docs/preregistration.md",
     "exploratory_not_selectable": [
@@ -1343,24 +1412,24 @@
     {
       "spec_a": "best",
       "spec_b": "most_frequent",
-      "a": "sig_e4_fusion_global_asl",
+      "a": "combo_qwen_best",
       "b": "most_frequent",
-      "diff_mean": 0.13416490521344893,
+      "diff_mean": 0.14737904623857234,
       "ci95": [
-        0.0038831881856243463,
-        0.26798203831990614
+        -0.006741054389456007,
+        0.3025073973169853
       ],
       "status": "ok"
     },
     {
       "spec_a": "best",
       "spec_b": "qwen_image_only",
-      "a": "sig_e4_fusion_global_asl",
+      "a": "combo_qwen_best",
       "b": "qwen_image_only",
-      "diff_mean": 0.01295278400132771,
+      "diff_mean": 0.026166925026451127,
       "ci95": [
-        -0.09558049328091939,
-        0.1261123563881273
+        -0.0241323662309923,
+        0.07977612262076167
       ],
       "status": "ok"
     },
