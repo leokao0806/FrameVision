@@ -37,7 +37,7 @@ Writing rule (instructor comment 3): paragraphs, conclusion first; at most 3 bul
 
 | Part | Subtask 2 (images) | Subtask 1 (paragraphs) |
 |---|---|---|
-| Train | 437 English (37 second-batch + 400 first-batch); Image LR also uses 100 BG, 105 PT, 5 RU = 647 | 708 English (456 from the 37 articles + 252 SemEval-2023); the starter model uses 8040 multilingual |
+| Train | 437 English (37 second-batch + 400 first-batch); Image LR also uses 100 BG, 105 PT, 5 RU = 647 | 708 English (456 from the 37 articles + 252 SemEval-2023); the starter model uses the 8,568 multilingual paragraphs, minus those with no frame |
 | Course dev | 20 images | 161 paragraphs in 20 articles |
 | Course test | 40 images | 432 paragraphs in 40 articles (123 None) |
 
@@ -148,7 +148,7 @@ Three earlier changes concern the evaluation and were already reported in our in
 
 ^*Table 5. Trained models E1–E7: mean ± standard deviation over seeds 13, 42 and 2026 (population standard deviation; the ablation notes in our repository use the sample standard deviation, so their ± values are larger). Test intervals are as in Table 4.*
 
-**8.3 Subtask 1.** Only the official starter model clearly beats the strongest trivial baseline on paragraphs. Always predicting None scores 0.239 on the 432 test paragraphs, because more than a quarter of them have no frame. The starter XLM-RoBERTa reaches 0.320, fine-tuned DeBERTa-v3 reaches 0.297 with binary cross-entropy and 0.278 with ASL, and TF-IDF with logistic regression reaches 0.253. The development set selects DeBERTa-v3 with cross-entropy (0.356 on development), not the starter, but the two differ in training data (8040 multilingual against 708 English paragraphs) as well as in architecture, so the comparison does not isolate either factor. ASL did not deliver the gain we proposed it for and was unstable: in one seed, training collapsed at epoch 3 to an output that barely depends on the input, so that every threshold did worse than predicting None everywhere. We could not find the trigger because the run kept no per-step losses, gradient norms or checkpoints, and we report it as unresolved. [[TBD: paired intervals against Always None, if space allows.]]
+**8.3 Subtask 1.** Only the official starter model clearly beats the strongest trivial baseline on paragraphs. Always predicting None scores 0.239 on the 432 test paragraphs, because more than a quarter of them have no frame. The starter XLM-RoBERTa reaches 0.320, fine-tuned DeBERTa-v3 reaches 0.297 with binary cross-entropy and 0.278 with ASL, and TF-IDF with logistic regression reaches 0.253. The development set selects DeBERTa-v3 with cross-entropy (0.356 on development), not the starter, but the two differ in training data (8,568 multilingual paragraphs, minus those with no frame, against 708 English ones) as well as in architecture, so the comparison does not isolate either factor. ASL did not deliver the gain we proposed it for and was unstable: in one seed, training collapsed at epoch 3 to an output that barely depends on the input, so that every threshold did worse than predicting None everywhere. We could not find the trigger because the run kept no per-step losses, gradient norms or checkpoints, and we report it as unresolved. [[TBD: paired intervals against Always None, if space allows.]]
 
 ## 9. Analysis
 
