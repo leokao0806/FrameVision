@@ -1,6 +1,7 @@
 {
   "splits": [
-    "dev"
+    "dev",
+    "test"
   ],
   "base": "qwen_image_only",
   "models": [
@@ -104,6 +105,99 @@
         "median_chars": 2558.0,
         "frac_truncated": 0.95,
         "median_share_seen": 0.5868605636430934
+      }
+    },
+    "test": {
+      "n_images": 40,
+      "gold": {
+        "mean_n_labels": 1.075,
+        "frac_pred_in_text": 0.6976744186046512,
+        "jaccard_mean": 0.1429301948051948
+      },
+      "variants": {
+        "qwen_image_only": {
+          "overlap": {
+            "mean_n_labels": 1.2,
+            "frac_pred_in_text": 0.6458333333333334,
+            "jaccard_mean": 0.1516883116883117
+          },
+          "swap_vs_base": null
+        },
+        "qwen_image_only_v2": {
+          "overlap": {
+            "mean_n_labels": 1.025,
+            "frac_pred_in_text": 0.7073170731707317,
+            "jaccard_mean": 0.1474215367965368
+          },
+          "swap_vs_base": {
+            "added": 6,
+            "added_correct": 1,
+            "added_in_text": 4,
+            "removed": 13,
+            "removed_correct": 3
+          }
+        },
+        "qwen_2a_title": {
+          "overlap": {
+            "mean_n_labels": 1.1,
+            "frac_pred_in_text": 0.7954545454545454,
+            "jaccard_mean": 0.18804653679653677
+          },
+          "swap_vs_base": {
+            "added": 10,
+            "added_correct": 1,
+            "added_in_text": 9,
+            "removed": 14,
+            "removed_correct": 4
+          }
+        },
+        "qwen_2a": {
+          "overlap": {
+            "mean_n_labels": 1.2,
+            "frac_pred_in_text": 0.7083333333333334,
+            "jaccard_mean": 0.17515963203463203
+          },
+          "swap_vs_base": {
+            "added": 14,
+            "added_correct": 0,
+            "added_in_text": 9,
+            "removed": 14,
+            "removed_correct": 4
+          }
+        },
+        "qwen_2a_fulltext": {
+          "overlap": {
+            "mean_n_labels": 1.15,
+            "frac_pred_in_text": 0.6956521739130435,
+            "jaccard_mean": 0.16370129870129868
+          },
+          "swap_vs_base": {
+            "added": 12,
+            "added_correct": 0,
+            "added_in_text": 8,
+            "removed": 14,
+            "removed_correct": 4
+          }
+        },
+        "qwen_2b": {
+          "overlap": {
+            "mean_n_labels": 1.3,
+            "frac_pred_in_text": 0.9423076923076923,
+            "jaccard_mean": 0.26215367965367964
+          },
+          "swap_vs_base": {
+            "added": 24,
+            "added_correct": 3,
+            "added_in_text": 23,
+            "removed": 20,
+            "removed_correct": 6
+          }
+        }
+      },
+      "text_coverage_1500": {
+        "median_chars": 3500.0,
+        "frac_truncated": 1.0,
+        "median_share_seen": 0.42857492714226236
       }
     }
   }

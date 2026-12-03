@@ -66,6 +66,11 @@ def _label(name, final):
     return DISPLAY.get(name, name) + (" (exploratory)" if exploratory else "")
 
 
+# The compact version of the main-results figure used in the report: one row per model family.
+REPORT_MODELS = ["most_frequent", "image_lr", "qwen_image_only", "qwen_2a", "sig_e2_vision_global",
+                 "sig_e3_vision_region_gdino", "sig_e4_fusion_global_asl", "combo_qwen_best"]
+
+
 def plot_main_results(final, models, out_path):
     """Test Micro F1 with its 95% CI; the model selected on dev is the only colored one."""
     rows = [m for m in models if "test" in final["models"].get(m, {})][::-1]
@@ -221,6 +226,7 @@ def main():
     models = [n for n in DISPLAY if n in final["models"]] + sorted(set(final["models"]) - set(DISPLAY))
     best = final["selection"].get("best_model")
     plot_main_results(final, models, os.path.join(OUT_DIR, "main_results.png"))
+    plot_main_results(final, REPORT_MODELS, os.path.join(OUT_DIR, "main_results_report.png"))
     plot_ablation(final, os.path.join(OUT_DIR, "ablation.png"))
     per_label_models = [m for m in (best, "qwen_image_only", "sig_e2_vision_global") if m]
     plot_per_label(final, list(dict.fromkeys(per_label_models)), os.path.join(OUT_DIR, "per_label.png"))
