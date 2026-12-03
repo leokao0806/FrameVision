@@ -26,13 +26,22 @@ FONT = "Times New Roman"
 BODY_PT = 11
 MAX_PAGES = 10
 TABLE_WIDTH_IN = 6.5
+IMAGE_WIDTH_IN = 5.6
+MAX_COL_CHARS = 60  # a very long cell wraps anyway, so it must not take width from the short columns
 MAX_ZIP_BYTES = 10 * 1024 * 1024
 ZIP_DIRS = ("src", "scripts", "tests", "evaluation", "ensemble", "analysis", "report", "baselines/src",
             "baselines/scripts", "baselines/tests", "docs", "predictions")
 ZIP_EXTS = (".py", ".md", ".tsv", ".json", ".txt")
-ZIP_ROOT_GLOBS = ("README.md", "requirements*.txt", "results/*.json", "baselines/results/*.json")
+ZIP_ROOT_GLOBS = ("README.md", "requirements*.txt", "results/*.json", "results/LOCKED", "results/case_table.md",
+                  "baselines/results/*.json", "course_split.json", "splits.py")
 PLACEHOLDER = re.compile(r"\[\[(?:TBD|LEO)[^\]]*\]\]")
 IMAGE = re.compile(r"!\[(.*?)\]\((.*?)\)")
+
+
+def image_width(alt):
+    """Width in inches of a figure: `![Caption|4.2](path)` asks for 4.2 inches, the default is IMAGE_WIDTH_IN."""
+    _, sep, width = alt.rpartition("|")
+    return float(width) if sep else IMAGE_WIDTH_IN
 
 
 def strip_comments(text):
@@ -108,6 +117,12 @@ def set_cell_padding(table, left_right=50, top_bottom=0):
     table._tbl.tblPr.append(margins)
 
 
+def column_widths(rows):
+    """Column widths in inches, by the longest cell of each column (capped at MAX_COL_CHARS)."""
+    lengths = [min(max(len(row[c]) for row in rows) + 5, MAX_COL_CHARS) for c in range(len(rows[0]))]
+    return [TABLE_WIDTH_IN * length / sum(lengths) for length in lengths]
+
+
 def add_table(doc, rows):
     from docx.shared import Inches, Pt
     table = doc.add_table(rows=len(rows), cols=len(rows[0]))
@@ -115,8 +130,7 @@ def add_table(doc, rows):
     set_cell_padding(table)
     # Columns are sized by their longest cell, and rows stay together on one page.
     table.autofit = False
-    lengths = [max(len(row[c]) for row in rows) + 5 for c in range(len(rows[0]))]
-    widths = [TABLE_WIDTH_IN * length / sum(lengths) for length in lengths]
+    widths = column_widths(rows)
     for r, cells in enumerate(rows):
         for c, text in enumerate(cells):
             cell = table.cell(r, c)
@@ -157,12 +171,13 @@ def build_docx(md_text, md_dir):
                 i += 1
             add_table(doc, rows)
         elif line.startswith("!["):
-            path = os.path.join(md_dir, IMAGE.match(line).group(2))
+            alt, rel = IMAGE.match(line).groups()
+            path = os.path.join(md_dir, rel)
             paragraph = doc.add_paragraph()
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             format_paragraph(paragraph, after=2)
             if os.path.exists(path):
-                paragraph.add_run().add_picture(path, width=Inches(5.6))
+                paragraph.add_run().add_picture(path, width=Inches(image_width(alt)))
             else:
                 add_inline(paragraph, f"[missing figure: {os.path.relpath(path, md_dir)}]")
             i += 1

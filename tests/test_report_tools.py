@@ -1,9 +1,9 @@
 import json
 import os
 
-from report.build_tables import ablation_table, build, main_table
+from report.build_tables import ablation_table, build, main_table, per_label_table
 from report.check_numbers import find_unbacked_numbers
-from report.generate_report import final_problems, strip_comments, zip_members
+from report.generate_report import column_widths, final_problems, image_width, strip_comments, zip_members
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "final_small.json")
 
@@ -35,7 +35,7 @@ def test_build_tables_replaces_markers():
     assert "<!-- table:" not in out
     assert out.startswith("Intro\n| Model |")
     assert "0.417 [0.292, 0.553]" in out
-    assert "**Qwen2.5-VL, title + full text (E12b)**" in out  # the model selected on dev is bold
+    assert "**Qwen, title + full text (E12b)**" in out  # the model selected on dev is bold
 
 
 def test_main_table_skips_models_without_test_and_lists_trained_best_only():
@@ -91,3 +91,39 @@ def test_zip_members_keep_sources_and_skip_caches_and_outputs(tmp_path):
     assert sorted(zip_members(str(tmp_path))) == sorted([
         "README.md", "requirements.txt", "src/a.py", "predictions/subtask2/m/seed0/dev.tsv", "docs/notes/x.md",
         "results/final.json", "report/final_report.md", "baselines/results/subtask1_metrics.json"])
+
+
+def _per_label_final():
+    support = {"Political": 13, "Economic": 1, "None": 5}
+
+    def model(f1):
+        return {"test": {"per_label_f1": f1, "support": support}}
+
+    return {"models": {
+        "combo_qwen_best": model({"Political": 0.746, "Economic": 0.0, "None": 0.211}),
+        "qwen_image_only": model({"Political": 0.727, "Economic": 0.0, "None": 0.0}),
+        "sig_e4_fusion_global_asl": model({"Political": 0.721, "Economic": None, "None": 0.236}),
+    }}
+
+
+def test_per_label_table_lists_frames_with_enough_test_images_most_frequent_first():
+    lines = per_label_table(_per_label_final()).splitlines()
+    assert lines[2] == "| Political | 13 | 0.746 | 0.727 | 0.721 |"
+    assert lines[3] == "| None | 5 | 0.211 | 0.000 | 0.236 |"
+    assert len(lines) == 4  # Economic has a single test image and is left out
+
+
+def test_build_fills_the_per_label_marker_only_when_it_is_present():
+    assert "<!-- table:per_label -->" not in build("x <!-- table:per_label --> y", _per_label_final())
+    assert build("no marker", {"models": {}}) == "no marker"
+
+
+def test_image_width_reads_an_optional_width_from_the_alt_text():
+    assert image_width("Main results|4.2") == 4.2
+    assert image_width("Main results") == 5.6
+
+
+def test_column_widths_keep_a_short_first_column_readable():
+    widths = column_widths([["Part", "A" * 120, "B" * 150], ["Course test", "x", "y"]])
+    assert abs(sum(widths) - 6.5) < 1e-9
+    assert widths[0] >= 0.7  # two very long columns must not squeeze "Course test" into three lines

@@ -13,6 +13,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = [
     "results/subtask2_final.json",
     "results/c1_image_text.json",
+    "results/c1_image_text_train_dev.json",  # C1 before the lock (train + dev), cited as the design motivation
     "results/c2_vlm_text.json",
     "results/region_coverage.json",
     "baselines/results/subtask1_metrics.json",  # Subtask 1 section
