@@ -37,7 +37,7 @@ This repository implements Team 1 (FrameVision)'s solution for **SemEval-2027 Ta
 
 ## 2. System Architecture
 
-Our system replaces heterogeneous 4-model assembly with a minimal **2-backbone + lightweight fusion** architecture optimized for Apple Silicon (MPS) and small-sample generalization:
+Our system addresses localized visual cue dilution and VLM text interference with a minimal **2-backbone + lightweight cross-modal fusion** architecture optimized for Apple Silicon (MPS) and small-sample generalization:
 
 ```text
 [Raw News Photo]  ---> Grounding-DINO Tiny (frame-neutral physical prompt, 93.3% real detections) ---> Top-3 Distinct Crops
@@ -70,10 +70,11 @@ All models are evaluated via `evaluation.run_eval` using the **unmodified offici
 | **Exp 1: SigLIP Text-Only (ASL)** | 0.397 | 0.303 ± 0.035 | [0.214, 0.393] | 0.261 | 0.108 | Unimodal text ablation |
 | **Exp 2: SigLIP Vision Global (ASL)** | 0.546 | 0.389 ± 0.070 | [0.290, 0.497] | 0.317 | 0.258 | Global visual token ablation |
 | **Exp 3: SigLIP + GDINO Regions (ASL)** | 0.527 | **0.446 ± 0.041** | [0.322, 0.571] | 0.316 | 0.229 | Top Test Micro F1 (+0.057 over Global) |
-| **Exp 4: Global + Text Cross-Attn (ASL)** | **0.565** | **0.430 ± 0.015** | [0.321, 0.541] | **0.341** | 0.236 | **Best on Dev; sig. beats `Most Frequent`** |
-| **Exp 5: SigLIP Late Fusion (ASL)** | 0.528 | 0.393 ± 0.034 | [0.289, 0.505] | 0.287 | 0.130 | Unified SigLIP probability averaging |
+| **Exp 4: Global + Text Cross-Attn (ASL)** | 0.565 | **0.430 ± 0.015** | [0.321, 0.541] | **0.341** | 0.236 | **Best trained model** |
+| **Exp 5: SigLIP Late Fusion (ASL)** | 0.528 | 0.393 ± 0.034 | [0.289, 0.505] | 0.287 | 0.130 | Unified SigLIP probability averaging (exploratory) |
 | **Exp 6: Full GDINO Cross-Modal (BCE)** | 0.514 | 0.401 ± 0.012 | [0.287, 0.518] | 0.316 | 0.228 | Full architecture with standard BCE |
 | **Exp 7: Full GDINO Cross-Modal (ASL)** | 0.513 | **0.422 ± 0.033** | [0.313, 0.531] | 0.310 | 0.147 | Full proposed architecture (+0.021 vs. BCE) |
+| **E9: Qwen Img + Exp 4 ($\alpha=0.25$)** | **0.578 ± 0.010** | **0.443 ± 0.007** | [0.315, 0.577] | 0.336 | 0.211 | **Overall Dev champion (`combo_qwen_best`)** |
 
 ---
 
